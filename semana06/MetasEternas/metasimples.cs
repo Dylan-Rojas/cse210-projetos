@@ -13,7 +13,7 @@ public class MetaSimples : Meta
         if (!_concluida)
         {
             _concluida = true;
-            return _pontos;
+            return Pontos;
         }
 
         return 0;

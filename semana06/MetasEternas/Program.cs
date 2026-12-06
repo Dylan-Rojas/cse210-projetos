@@ -5,111 +5,156 @@ class Program
 {
     static void Main()
     {
-        List<Goal> goals = new List<Goal>();
-        int score = 0;
-        int option = 0;
+        List<Meta> metas = new List<Meta>();
+        int pontuacao = 0;
+        int opcao = 0;
 
-        while (option != 5)
+        while (opcao != 5)
         {
+            Console.Clear();
+
+            Console.WriteLine("=== PROGRAMA DE METAS ETERNAS ===");
+            Console.WriteLine($"Pontuação Atual: {pontuacao}");
             Console.WriteLine();
-            Console.WriteLine($"Pontuação: {score}");
-            Console.WriteLine();
+
             Console.WriteLine("1. Criar Meta");
             Console.WriteLine("2. Listar Metas");
             Console.WriteLine("3. Registrar Evento");
             Console.WriteLine("4. Mostrar Pontuação");
             Console.WriteLine("5. Sair");
 
-            Console.Write("Escolha uma opção: ");
-            option = int.Parse(Console.ReadLine());
+            Console.Write("\nEscolha uma opção: ");
 
-            switch (option)
+            int.TryParse(Console.ReadLine(), out opcao);
+
+            switch (opcao)
             {
                 case 1:
-                    CreateGoal(goals);
+                    CriarMeta(metas);
                     break;
 
                 case 2:
-                    ShowGoals(goals);
+                    MostrarMetas(metas);
                     break;
 
                 case 3:
-                    score += RecordGoal(goals);
+                    pontuacao += RegistrarMeta(metas);
                     break;
 
                 case 4:
-                    Console.WriteLine($"Pontuação Total: {score}");
+                    Console.WriteLine($"\nPontuação Total: {pontuacao}");
                     break;
+
+                case 5:
+                    Console.WriteLine("\nPrograma encerrado.");
+                    break;
+
+                default:
+                    Console.WriteLine("\nOpção inválida.");
+                    break;
+            }
+
+            if (opcao != 5)
+            {
+                Console.WriteLine("\nPressione ENTER para continuar...");
+                Console.ReadLine();
             }
         }
     }
 
-    static void CreateGoal(List<Goal> goals)
+    static void CriarMeta(List<Meta> metas)
     {
-        Console.WriteLine("1. Simple Goal");
-        Console.WriteLine("2. Eternal Goal");
-        Console.WriteLine("3. Checklist Goal");
+        Console.WriteLine("\nTipos de Meta:");
+        Console.WriteLine("1. Meta Simples");
+        Console.WriteLine("2. Meta Eterna");
+        Console.WriteLine("3. Meta Checklist");
 
-        Console.Write("Tipo: ");
-        int type = int.Parse(Console.ReadLine());
+        Console.Write("\nEscolha o tipo: ");
+        int.TryParse(Console.ReadLine(), out int tipo);
 
         Console.Write("Nome: ");
-        string name = Console.ReadLine();
+        string nome = Console.ReadLine();
 
         Console.Write("Descrição: ");
-        string description = Console.ReadLine();
+        string descricao = Console.ReadLine();
 
         Console.Write("Pontos: ");
-        int points = int.Parse(Console.ReadLine());
+        int.TryParse(Console.ReadLine(), out int pontos);
 
-        if (type == 1)
+        switch (tipo)
         {
-            goals.Add(new SimpleGoal(name, description, points));
-        }
-        else if (type == 2)
-        {
-            goals.Add(new EternalGoal(name, description, points));
-        }
-        else if (type == 3)
-        {
-            Console.Write("Quantas vezes precisa completar? ");
-            int target = int.Parse(Console.ReadLine());
+            case 1:
+                metas.Add(new MetaSimples(nome, descricao, pontos));
+                break;
 
-            Console.Write("Bônus: ");
-            int bonus = int.Parse(Console.ReadLine());
+            case 2:
+                metas.Add(new MetaEterna(nome, descricao, pontos));
+                break;
 
-            goals.Add(
-                new ChecklistGoal(
-                    name,
-                    description,
-                    points,
-                    target,
-                    bonus));
+            case 3:
+                Console.Write("Quantidade necessária: ");
+                int.TryParse(Console.ReadLine(), out int quantidade);
+
+                Console.Write("Bônus: ");
+                int.TryParse(Console.ReadLine(), out int bonus);
+
+                metas.Add(
+                    new MetaChecklist(
+                        nome,
+                        descricao,
+                        pontos,
+                        quantidade,
+                        bonus));
+                break;
+
+            default:
+                Console.WriteLine("Tipo inválido.");
+                break;
         }
     }
 
-    static void ShowGoals(List<Goal> goals)
+    static void MostrarMetas(List<Meta> metas)
     {
-        Console.WriteLine();
+        Console.WriteLine("\n=== LISTA DE METAS ===");
 
-        for (int i = 0; i < goals.Count; i++)
+        if (metas.Count == 0)
+        {
+            Console.WriteLine("Nenhuma meta cadastrada.");
+            return;
+        }
+
+        for (int i = 0; i < metas.Count; i++)
         {
             Console.WriteLine(
-                $"{i + 1}. {goals[i].GetStatus()} {goals[i].GetName()}");
+                $"{i + 1}. {metas[i].ObterStatus()} {metas[i].ObterNome()}");
         }
     }
 
-    static int RecordGoal(List<Goal> goals)
+    static int RegistrarMeta(List<Meta> metas)
     {
-        ShowGoals(goals);
+        if (metas.Count == 0)
+        {
+            Console.WriteLine("Nenhuma meta cadastrada.");
+            return 0;
+        }
 
-        Console.Write("Qual meta foi concluída? ");
-        int choice = int.Parse(Console.ReadLine()) - 1;
+        MostrarMetas(metas);
 
-        int points = goals[choice].RecordEvent();
+        Console.Write("\nEscolha a meta: ");
+        int.TryParse(Console.ReadLine(), out int escolha);
 
-        Console.WriteLine($"Você ganhou {points} pontos!");
+        escolha--;
 
-        return points;
+        if (escolha < 0 || escolha >= metas.Count)
+        {
+            Console.WriteLine("Meta inválida.");
+            return 0;
+        }
+
+        int pontosGanhos = metas[escolha].RegistrarEvento();
+
+        Console.WriteLine($"\nVocê ganhou {pontosGanhos} pontos!");
+
+        return pontosGanhos;
     }
 }

@@ -7,7 +7,7 @@ public class MetaEterna : Meta
 
     public override int RegistrarEvento()
     {
-        return _pontos;
+        return Pontos;
     }
 
     public override string ObterStatus()
